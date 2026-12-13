@@ -1,8 +1,34 @@
 const defaults = [
-  { label: 'Track 1', cc: '', value: 127 },
-  { label: 'Track 2', cc: '', value: 127 },
-  { label: 'Rhythm', cc: '', value: 127 },
-  { label: 'All stop', cc: '', value: 127 },
+  { label: 'KIT', cc: 20, value: 127 },
+  { label: 'RHY REVERB', cc: 21, value: 127 },
+  { label: 'TONE LOW', cc: 22, value: 127 },
+  { label: 'LOOP FX', cc: 23, value: 127 },
+  { label: 'FX TYPE', cc: 24, value: 127 },
+  { label: 'T2 LEVEL1', cc: 25, value: 127 },
+  { label: 'T2 LEVEL1', cc: 26, value: 127 },
+  { label: 'RHY FILL', cc: 27, value: 127 },
+];
+const assignTargets = [
+  'T1, T2 REC/PLY', 'T1, T2 PLY/STP', 'T1, T2 CLEAR', 'T1, T2 UND/RED',
+  'T1, T2 REVERSE', 'T1, T2 1SHOT', 'T1, T2 LEVEL1', 'T1, T2 LEVEL2',
+  'T1, T2 PAN', 'T1, T2 START', 'T1, T2 STOP', 'T1, T2 LOOP.S',
+  'T1, T2 TEMPO.S', 'T1, T2 INPUT', 'T1, T2 OUTPUT', 'TRK SELECT',
+  'CUR REC/PLY', 'CUR CLEAR', 'CUR UND/RED', 'CUR REVERSE', 'CUR 1SHOT',
+  'CUR LEVEL1', 'CUR LEVEL2', 'CUR PAN', 'CUR START', 'CUR STOP',
+  'CUR LOOP.S', 'CUR TEMPO.S', 'CUR INPUT', 'CUR OUTPUT', 'UNDO/REDO',
+  'ALL START', 'TAP TEMPO', 'TEMPO UP', 'TEMPO DOWN', 'TEMPO', 'DUB MODE',
+  'REC ACTION', 'QUANTIZE', 'AUTO REC', 'A.REC SENS', 'A.REC SRC',
+  'LOOP LENGTH', 'PLAY MODE', 'SINGL CHNGE', 'FADE TIME', 'ALL ST TRK',
+  'TRK CHAIN', 'LOOP FX', 'TR1 FX', 'TR2 FX', 'CUR TR FX', 'FX TYPE',
+  'FX INC', 'FX DEC', 'FX CONTROL', 'RHYTHM P/S', 'RHYTHM PLAY',
+  'RHYTHM STOP', 'RHYTHM LEV1', 'RHYTHM LEV2', 'RHY REVERB', 'RHY PATTERN',
+  'VARIATION', 'VAR.CHANGE', 'KIT', 'RHY START', 'RHY STOP', 'REC COUNT',
+  'PLAY COUNT', 'RHY FILL', 'RHY PART1–4', 'TONE LOW', 'TONE HIGH',
+  'MEMORY INC', 'MEMORY DEC', 'MEMORY LEV1', 'MEMORY LEV2',
+];
+const assignCcNumbers = [
+  ...Array.from({ length: 31 }, (_, index) => index + 1),
+  ...Array.from({ length: 32 }, (_, index) => index + 64),
 ];
 const storageKey = 'rclooper-settings-v1';
 const pads = document.querySelector('#pads');
@@ -20,11 +46,15 @@ function validNumber(value, min, max) {
   return Number.isInteger(value) && value >= min && value <= max;
 }
 
+function validCc(value) {
+  return value === '' || assignCcNumbers.includes(value);
+}
+
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && validNumber(saved.channel, 1, 16) && Array.isArray(saved.controls) && saved.controls.length === defaults.length &&
       saved.controls.every(control => typeof control.label === 'string' && control.label.length <= 24 &&
-        (control.cc === '' || validNumber(control.cc, 0, 127)) && validNumber(control.value, 0, 127))) {
+        validCc(control.cc) && validNumber(control.value, 0, 127))) {
     settings = saved;
   }
 } catch {
@@ -58,7 +88,7 @@ function render() {
     number.textContent = `0${index + 1} / CONTROL`;
     const symbol = document.createElement('span');
     symbol.className = 'pad-symbol';
-    symbol.textContent = ['◉', '◉', '♫', '■'][index];
+    symbol.textContent = ['◉', '◉', '♫', '■'][index % 4];
     const title = document.createElement('strong');
     title.textContent = control.label || `Control ${index + 1}`;
     const detail = document.createElement('span');
@@ -82,18 +112,24 @@ function render() {
     row.append(name);
     for (const field of ['label', 'cc', 'value']) {
       const cell = document.createElement('td');
-      const input = document.createElement('input');
+      const input = document.createElement(field === 'label' || field === 'cc' ? 'select' : 'input');
       input.setAttribute('aria-label', `${field === 'cc' ? 'CC number' : field} for control ${index + 1}`);
-      input.value = control[field];
       if (field === 'label') {
-        input.type = 'text';
-        input.maxLength = 24;
+        for (const target of assignTargets) input.add(new Option(target, target));
+        if (control.label && !assignTargets.includes(control.label)) {
+          input.add(new Option(`Existing: ${control.label}`, control.label));
+        }
       } else {
-        input.type = 'number';
-        input.min = 0;
-        input.max = 127;
-        input.placeholder = field === 'cc' ? '—' : '';
+        if (field === 'cc') {
+          input.add(new Option('—', ''));
+          for (const cc of assignCcNumbers) input.add(new Option(`CC ${cc}`, cc));
+        } else {
+          input.type = 'number';
+          input.min = 0;
+          input.max = 127;
+        }
       }
+      input.value = control[field];
       input.addEventListener('change', () => {
         const value = input.value.trim();
         if (field === 'label') control.label = value;
