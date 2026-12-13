@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141615">
+  <title>RCLooper — MIDI control surface</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="RCLooper home"><span class="brand-mark">R<span>●</span></span><span>RC<span class="brand-light">LOOPER</span><small>MIDI CONTROL SURFACE</small></span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav aria-label="Workspace">
+        <a class="nav-link active" href="#surface"><span>▦</span> Control surface <span class="nav-arrow">↗</span></a>
+        <a class="nav-link" href="#assignments"><span>☷</span> Assignments <span class="nav-arrow">↗</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-device"><span class="device-icon">◉</span><div><strong>RC-500</strong><small>LOOP STATION</small></div><span class="side-dot"></span></div>
+        <p>Independent companion app.<br>Not affiliated with BOSS or Roland.</p>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar"><div><span class="crumb">WORKSPACE</span><span class="crumb-divider">/</span><span class="crumb-current">CONTROL SURFACE</span></div><span class="top-tag"><span class="status-dot"></span> MIDI WORKSPACE</span></header>
+      <div class="content">
+        <section class="page-heading" id="surface">
+          <div><div class="eyebrow"><span class="orange-line"></span> YOUR LOOP, YOUR RULES</div><h1>Control surface<span>.</span></h1><p>A little more control over your loops.</p></div>
+          <div class="heading-index"><span>01 / WORKSPACE</span><strong>MADE FOR<br>THE MOMENT.</strong></div>
+        </section>
+
+        <section class="connection-panel" aria-label="MIDI connection">
+          <div class="connection-intro"><div class="connection-icon">⌁</div><div><div class="section-kicker">MIDI CONNECTION</div><h2>Let's get connected<span>.</span></h2><p>Connect your RC-500 via MIDI to get started.</p></div></div>
+          <div class="connection-actions"><label for="midi-output">MIDI OUTPUT</label><div class="connect-row"><select id="midi-output" disabled><option>No output selected</option></select><button id="connect" class="button button-primary">Enable MIDI <span>↗</span></button></div><p id="midi-status" role="status"><span class="status-dot"></span> MIDI not enabled</p></div>
+        </section>
+
+        <div class="section-heading"><div><div class="section-kicker"><span class="orange-line"></span> THE PERFORMANCE DESK</div><h2>Make some noise<span>.</span></h2><p>Trigger your assigned MIDI commands from here.</p></div><span class="section-number">01 — CONTROL</span></div>
+        <div class="surface-panel">
+          <div class="panel-top"><div><span class="panel-label">LIVE CONTROLS</span><span class="panel-subtitle"> / PRESS TO SEND</span></div><span class="panel-indicator"><span class="status-dot"></span> <span id="surface-status">OFFLINE</span></span></div>
+          <div id="pads" class="pads"></div>
+          <div class="panel-footer"><span>● &nbsp; READY WHEN YOU ARE</span><span>CONFIGURE YOUR CONTROLS BELOW &nbsp; ↓</span></div>
+        </div>
+
+        <section id="assignments" class="assignments-section">
+          <div class="section-heading"><div><div class="section-kicker"><span class="orange-line"></span> MAKE IT YOURS</div><h2>Assignments<span>.</span></h2><p>Set the CC numbers to match the assigns on your RC-500.</p></div><span class="section-number">02 — CONFIGURE</span></div>
+          <div class="assignments-panel">
+            <div class="assignment-header"><div><h3>Control mapping <span>↗</span></h3><p>Changes are saved in this browser.</p></div><label class="channel-label" for="channel">MIDI CHANNEL <input id="channel" type="number" min="1" max="16" value="1"></label></div>
+            <div class="table-wrap"><table><thead><tr><th>CONTROL</th><th>LABEL</th><th>CC NUMBER</th><th>VALUE</th><th>STATUS</th></tr></thead><tbody id="assignment-rows"></tbody></table></div>
+            <div class="assignment-note"><span>ⓘ</span> Assignments are not sent to the device. Configure matching MIDI assigns on your RC-500 first.</div>
+          </div>
+        </section>
+        <footer><span>RCLOOPER <b> / </b> AN INDEPENDENT MIDI WORKSPACE</span><span>BUILT FOR PLAYING, NOT MENU DIVING. <b>●</b></span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
