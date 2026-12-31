@@ -4,7 +4,10 @@
   "private": true,
   "description": "An independent MIDI control surface and assignment designer for the RC-500.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --check server.js && node --check app.js",
+    "package:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1",
+    "verify:package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-package.ps1"
   },
   "license": "GPL-3.0"
 }

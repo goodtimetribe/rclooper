@@ -1,0 +1,25 @@
+RCLooper 1.0.0 for Windows (x64)
+================================
+
+1. Extract the entire ZIP to a normal folder, such as Documents\RCLooper.
+2. Connect your MIDI interface/controller and RC-500 to the computer.
+3. Double-click Start-RCLooper.cmd.
+4. When RCLooper opens in Microsoft Edge, select Enable MIDI and allow access.
+5. Choose the MIDI input, MIDI output, and matching channels.
+6. Configure the physical RC-500's ASSIGN settings to match the controls you
+   create in RCLooper.
+
+Keep the black launcher window open while playing. Closing it stops RCLooper.
+RCLooper runs only on this computer at http://localhost:3000.
+
+If Edge does not open, open http://localhost:3000 in Microsoft Edge or Chrome.
+Web MIDI is required and may not work in Firefox or older browsers.
+
+Important: RCLooper sends MIDI Control Change messages. It does not program,
+read, or verify the RC-500's onboard ASSIGN settings. The matching ASSIGN
+settings must already be configured on the physical RC-500.
+
+For project details and release updates:
+https://github.com/goodtimetribe/rclooper
+
+RCLooper is not affiliated with or endorsed by BOSS or Roland.

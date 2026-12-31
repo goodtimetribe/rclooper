@@ -4,9 +4,17 @@ An independent browser-based MIDI control surface and assignment designer for th
 
 ## Get started
 
-With Node.js 18 or later installed, run `npm start` and open <http://localhost:3000>. Use a browser that supports Web MIDI, and connect your MIDI devices through an interface.
+### Windows (recommended)
 
-Select **Enable MIDI**, grant permission, and choose the MIDI input and output devices. Set separate input and output channels, then configure the eight ASSIGN rules. Pressing a test pad sends a configured MIDI CC target. Settings are saved in your browser's local storage.
+Download the `rclooper-1.0.0-windows-x64.zip` asset from the latest GitHub release, extract the whole ZIP, and double-click `Start-RCLooper.cmd`. No installation or Node.js setup is required. The launcher starts a local server and opens Microsoft Edge at <http://localhost:3000>.
+
+If Edge is unavailable, open <http://localhost:3000> in Chrome or another Web MIDI-capable Chromium browser. Keep the launcher window open while using RCLooper, and close it when finished.
+
+### From source
+
+With Node.js 18 or later installed, run `npm start` and open <http://localhost:3000> in Chrome, Edge, or another browser that supports Web MIDI.
+
+Select **Enable MIDI**, grant permission, and choose the MIDI input and output devices. Connect the controller and RC-500 through compatible MIDI hardware or interfaces. Set separate input and output channels, then configure the eight ASSIGN rules. Pressing a test pad sends a configured MIDI CC target. Settings are saved in your browser's local storage.
 
 RCLooper sends MIDI CC messages; it does not configure or read the RC-500's assignments, and does not provide device-state feedback. Consult your device documentation when setting up matching assigns. Web MIDI requires a secure context (HTTPS or localhost) and browser support.
 
