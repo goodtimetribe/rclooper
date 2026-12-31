@@ -1,0 +1,29 @@
+RCLooper 1.0.1 for macOS
+=========================
+
+Choose the arm64 package for an Apple Silicon Mac, or the x64 package for an
+Intel Mac. Apple menu > About This Mac shows which kind you have.
+
+1. Extract the entire .tar.gz package, usually by double-clicking it.
+2. Move the extracted RCLooper folder somewhere permanent, such as Documents.
+3. Connect your MIDI interface/controller and RC-500 to the computer.
+4. Double-click Start-RCLooper.command.
+5. When Chrome or Edge opens, select Enable MIDI and allow access.
+6. Choose the MIDI input, output, and channels. Configure matching ASSIGN rules
+   on the physical RC-500.
+
+On first launch, macOS Gatekeeper may say the unsigned launcher or bundled
+Node.js runtime is from an unidentified developer. Right-click the blocked
+file and choose Open, then confirm once. Do not disable Gatekeeper globally.
+
+Keep the Terminal window open while playing. Closing it stops RCLooper.
+RCLooper runs only on this Mac at http://localhost:3000.
+
+If the browser does not open, visit that address in Chrome or Edge manually.
+Web MIDI is required and may not work in Safari or other browsers.
+
+RCLooper sends MIDI Control Change messages. It does not program, read, or
+verify the RC-500's onboard ASSIGN settings. Compatible MIDI hardware and the
+physical RC-500 configuration are still required.
+
+RCLooper is not affiliated with or endorsed by BOSS or Roland.
