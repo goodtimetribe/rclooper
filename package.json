@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --check server.js && node --check app.js",
+    "release:validate-tag": "node scripts/validate-release-tag.js",
     "package:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1 -Targets windows-x64",
     "package:all": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1",
     "verify:package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-package.ps1"

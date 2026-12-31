@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
+
+  package-validation:
+    name: Validate packages (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            targets: "@('windows-x64')"
+            artifact: ci-packages-windows
+          - name: macOS and Linux
+            runner: ubuntu-latest
+            targets: "@('macos-x64', 'macos-arm64', 'linux-x64', 'linux-arm64')"
+            artifact: ci-packages-unix
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build portable packages
+        shell: pwsh
+        run: ./scripts/package-release.ps1 -Targets ${{ matrix.targets }}
+      - name: Verify portable packages
+        shell: pwsh
+        run: ./scripts/verify-package.ps1 -Targets ${{ matrix.targets }}
+      - name: Upload validated packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7

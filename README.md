@@ -93,3 +93,18 @@ RCLooper KIT Live Value
 ```
 
 Changing the Live Value control sends the source CC through the same selected MIDI output path. The displayed value reflects the last value routed or resolved by RCLooper; it is not verified parameter-state feedback from the RC-500.
+
+## Maintainer releases
+
+Every push and pull request runs the test suite on Windows, macOS, and Linux, then builds and validates the portable Windows, macOS, and Linux packages. Pushes do not publish releases. Pushing a semantic version tag publishes a public GitHub Release only after the workflow confirms that the tag version exactly matches `package.json` and all ten package/checksum assets pass validation.
+
+For a release:
+
+1. Start from an up-to-date `main`: `git switch main` and `git pull --ff-only origin main`.
+2. Set the intended version without creating a tag: `npm version 1.2.3 --no-git-tag-version`.
+3. Run `npm test`. On Windows, also run `npm run package:all` and `npm run verify:package` when a local full-package check is required.
+4. Commit the version and release changes, push `main`, and confirm the **CI** workflow succeeds.
+5. Create the annotated tag with `git tag -a v1.2.3 -m "RCLooper v1.2.3"`.
+6. Push the tag with `git push origin v1.2.3`, then confirm the **Release** workflow published the five portable archives and their five `.sha256` files.
+
+The tag must follow `vMAJOR.MINOR.PATCH` with optional SemVer prerelease or build metadata, and its portion after `v` must exactly equal the `package.json` version. Rerunning a failed or completed **Release** workflow is safe: the workflow rebuilds and validates packages, replaces matching release assets, and keeps a single public release for the tag.

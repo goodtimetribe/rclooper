@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-tag:
+    name: Validate tag and version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.validate.outputs.version }}
+      prerelease: ${{ steps.validate.outputs.prerelease }}
+    steps:
+      - name: Check out tag
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Validate semantic version tag
+        id: validate
+        run: npm run release:validate-tag
+
+  package-validation:
+    name: Build and validate packages (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    needs: validate-tag
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            targets: "@('windows-x64')"
+            artifact: release-packages-windows
+          - name: macOS and Linux
+            runner: ubuntu-latest
+            targets: "@('macos-x64', 'macos-arm64', 'linux-x64', 'linux-arm64')"
+            artifact: release-packages-unix
+    steps:
+      - name: Check out tag
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build portable packages
+        shell: pwsh
+        run: ./scripts/package-release.ps1 -Targets ${{ matrix.targets }}
+      - name: Verify portable packages
+        shell: pwsh
+        run: ./scripts/verify-package.ps1 -Targets ${{ matrix.targets }}
+      - name: Stage release packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    needs:
+      - validate-tag
+      - package-validation
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-packages-*
+          path: dist
+          merge-multiple: true
+      - name: Verify combined release assets
+        shell: bash
+        working-directory: dist
+        env:
+          VERSION: ${{ needs.validate-tag.outputs.version }}
+        run: |
+          expected=(
+            "rclooper-${VERSION}-windows-x64.zip"
+            "rclooper-${VERSION}-macos-x64.tar.gz"
+            "rclooper-${VERSION}-macos-arm64.tar.gz"
+            "rclooper-${VERSION}-linux-x64.tar.gz"
+            "rclooper-${VERSION}-linux-arm64.tar.gz"
+          )
+          for asset in "${expected[@]}"; do
+            test -f "$asset"
+            test -f "$asset.sha256"
+            sha256sum --check "$asset.sha256"
+          done
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 10
+      - name: Create or update public release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.validate-tag.outputs.version }}
+          PRERELEASE: ${{ needs.validate-tag.outputs.prerelease }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          mapfile -t files < <(find dist -maxdepth 1 -type f | sort)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "RCLooper v${VERSION}" \
+              --draft=false \
+              --prerelease="$PRERELEASE"
+          else
+            prerelease_args=()
+            if [[ "$PRERELEASE" == "true" ]]; then
+              prerelease_args+=(--prerelease)
+            fi
+            gh release create "$tag" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "RCLooper v${VERSION}" \
+              --generate-notes \
+              "${prerelease_args[@]}"
+          fi
