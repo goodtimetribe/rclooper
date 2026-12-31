@@ -14,17 +14,38 @@ function openBrowser(url) {
     return;
   }
 
-  const candidates = [
-    path.join(process.env['ProgramFiles(x86)'] || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    path.join(process.env.ProgramFiles || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-    path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-  ];
-  const edge = candidates.find((candidate) => candidate && fs.existsSync(candidate));
-  const command = edge || (process.platform === 'win32' ? 'cmd.exe' : null);
+  const candidates = process.platform === 'win32' ? [
+      path.join(process.env['ProgramFiles(x86)'] || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      path.join(process.env.ProgramFiles || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    ] : process.platform === 'darwin' ? [
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    ] : [
+      'google-chrome',
+      'microsoft-edge',
+      'chromium',
+    ];
+  const installedBrowser = candidates.find((candidate) => {
+    if (candidate.includes(path.sep) || path.isAbsolute(candidate)) {
+      return fs.existsSync(candidate);
+    }
+    return (process.env.PATH || '').split(path.delimiter).some((directory) => (
+      fs.existsSync(path.join(directory, candidate))
+    ));
+  });
+  const command = process.platform === 'win32'
+    ? (installedBrowser || 'cmd.exe')
+    : process.platform === 'darwin'
+      ? (installedBrowser || 'open')
+      : (installedBrowser || 'xdg-open');
 
   if (command) {
-    const args = edge ? [url] : ['/c', 'start', '', url];
+    const args = command === 'cmd.exe' ? ['/c', 'start', '', url] : [url];
     const browser = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
+    browser.on('error', () => {
+      console.log(`Open ${url} in Chrome or Edge to continue.`);
+    });
     browser.unref();
   }
 }

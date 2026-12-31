@@ -1,0 +1,30 @@
+RCLooper 1.0.1 for Linux
+=========================
+
+Choose the x64 package for a 64-bit Intel/AMD computer, or the arm64 package for
+a 64-bit ARM computer.
+
+1. Extract the package. For x64:
+   tar -xzf rclooper-1.0.1-linux-x64.tar.gz
+   For ARM64:
+   tar -xzf rclooper-1.0.1-linux-arm64.tar.gz
+2. Open a terminal in the extracted folder.
+3. Connect your MIDI interface/controller and RC-500 to the computer.
+4. Run:
+   ./Start-RCLooper.sh
+5. In Chrome or Edge, select Enable MIDI and allow access.
+6. Choose the MIDI input, output, and channels. Configure matching ASSIGN rules
+   on the physical RC-500.
+
+Keep the terminal open while playing. Press Ctrl+C to stop RCLooper.
+RCLooper runs only on this computer at http://localhost:3000.
+
+The launcher tries to open Chrome, Edge, Chromium, or the default browser. If
+it does not open, visit that address manually. Web MIDI is required and may not
+work in Firefox or other browsers.
+
+Your Linux distribution still needs working USB/MIDI device access and any
+driver or permissions required by its desktop environment. RCLooper cannot
+provide device-state feedback or configure the physical RC-500's ASSIGN rules.
+
+RCLooper is not affiliated with or endorsed by BOSS or Roland.

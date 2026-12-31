@@ -4,19 +4,29 @@ An independent browser-based MIDI control surface and assignment designer for th
 
 ## Get started
 
-### Windows (recommended)
+### Downloadable releases
 
-Download the `rclooper-1.0.0-windows-x64.zip` asset from the latest GitHub release, extract the whole ZIP, and double-click `Start-RCLooper.cmd`. No installation or Node.js setup is required. The launcher starts a local server and opens Microsoft Edge at <http://localhost:3000>.
+Download the package for your computer from the [latest GitHub release](https://github.com/goodtimetribe/rclooper/releases/latest). Each package includes RCLooper and a portable Node.js runtime; no installation or repository tooling is required.
 
-If Edge is unavailable, open <http://localhost:3000> in Chrome or another Web MIDI-capable Chromium browser. Keep the launcher window open while using RCLooper, and close it when finished.
+| Platform | Package | Start |
+|---|---|---|
+| Windows 64-bit (x64) | `rclooper-1.0.1-windows-x64.zip` | Extract, then double-click `Start-RCLooper.cmd` |
+| macOS Apple Silicon | `rclooper-1.0.1-macos-arm64.tar.gz` | Extract, then double-click `Start-RCLooper.command` |
+| macOS Intel | `rclooper-1.0.1-macos-x64.tar.gz` | Extract, then double-click `Start-RCLooper.command` |
+| Linux 64-bit (x64) | `rclooper-1.0.1-linux-x64.tar.gz` | Extract, then run `./Start-RCLooper.sh` |
+| Linux 64-bit ARM | `rclooper-1.0.1-linux-arm64.tar.gz` | Extract, then run `./Start-RCLooper.sh` |
+
+The launcher starts a local-only server at <http://localhost:3000> and attempts to open Chrome, Edge, or your default browser. Keep the launcher window or terminal open while using RCLooper, and close it when finished. If the browser does not open, visit that address manually.
+
+Use Chrome or Edge with Web MIDI enabled; Web MIDI is not consistently supported by other browsers. On macOS, an unsigned downloaded launcher or runtime may require **Control-click → Open** on first use. On Linux, open the extracted folder in a terminal and run the start script. The package's browser launch and Web MIDI permission still depend on your desktop browser and security settings.
 
 ### From source
 
-With Node.js 18 or later installed, run `npm start` and open <http://localhost:3000> in Chrome, Edge, or another browser that supports Web MIDI.
+With Node.js 18 or later installed, run `npm start` and open <http://localhost:3000> in Chrome or Edge.
 
 Select **Enable MIDI**, grant permission, and choose the MIDI input and output devices. Connect the controller and RC-500 through compatible MIDI hardware or interfaces. Set separate input and output channels, then configure the eight ASSIGN rules. Pressing a test pad sends a configured MIDI CC target. Settings are saved in your browser's local storage.
 
-RCLooper sends MIDI CC messages; it does not configure or read the RC-500's assignments, and does not provide device-state feedback. Consult your device documentation when setting up matching assigns. Web MIDI requires a secure context (HTTPS or localhost) and browser support.
+RCLooper sends MIDI CC messages; it does not configure or read the RC-500's assignments, and does not provide device-state feedback. Consult your device documentation when setting up matching assigns. Connect the computer to the RC-500 through compatible MIDI hardware; RCLooper cannot provide a USB driver or verify device state. Web MIDI requires a secure context (HTTPS or localhost) and browser support.
 
 ## ASSIGN configuration
 
